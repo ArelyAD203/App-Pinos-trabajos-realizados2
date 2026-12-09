@@ -7,6 +7,7 @@ const paths = {
  plus:'M12 5v14 M5 12h14',
  arrow:'M5 12h14m-6-6 6 6-6 6',
  down:'M12 5v14m-6-6 6 6 6-6',
+ up:'M12 19V5m-6 6 6-6 6 6',
  refresh:'M20 7v5h-5 M4 17v-5h5 M6 7a7 7 0 0 1 12-1l2 6M4 12l2 6a7 7 0 0 0 12-1',
  clock:'M12 7v5l3 2 M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20',
  check:'M5 12l4 4L19 6',
