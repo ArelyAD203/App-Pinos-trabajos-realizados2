@@ -1,15 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
+import Icon from './Icon';
 import { categoryColor } from '../categoryColors';
 import { categoryOf } from '../workFilters';
 import type { WorkEntry } from '../types';
 interface DataTableProps {
   data: WorkEntry[]; categories: string[]; people: string[]; hasActiveFilters: boolean;
   onCategoryChange: (id: string, category: string) => Promise<void>;
-  onDeleteEntry: (id: string) => void; busy: boolean;
+  onDeleteEntry: (id: string) => void; onClearFilters: () => void; busy: boolean;
   page: number; pageSize: number; onPageChange: (page: number) => void; onPageSizeChange: (size: number) => void;
 }
 const buttonClass = 'px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500';
-export default function DataTable({ data, categories, onCategoryChange, people, hasActiveFilters, onDeleteEntry, busy, page, pageSize, onPageChange, onPageSizeChange }: DataTableProps) {
+export default function DataTable({ data, categories, onCategoryChange, people, hasActiveFilters, onDeleteEntry, onClearFilters, busy, page, pageSize, onPageChange, onPageSizeChange }: DataTableProps) {
   const [localBusy, setLocalBusy] = useState<string | null>(null);
   const desktopScroll = useRef<HTMLDivElement>(null);
   const mobileScroll = useRef<HTMLUListElement>(null);
@@ -30,7 +31,7 @@ export default function DataTable({ data, categories, onCategoryChange, people, 
       {categories.map(category => <option key={category}>{category}</option>)}
     </select>
   </div>;
-  const deleteButton = (entry: WorkEntry) => <button type="button" disabled={busy} onClick={() => onDeleteEntry(entry.id)} aria-label={`Eliminar registro: ${entry.trabajo}`} className="text-red-600 dark:text-red-400 px-3 py-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-500">Eliminar</button>;
+  const deleteButton = (entry: WorkEntry) => <button type="button" disabled={busy} onClick={() => onDeleteEntry(entry.id)} aria-label={`Eliminar registro: ${entry.trabajo}`} className="delete-entry text-red-600 dark:text-red-400 px-3 py-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-500"><Icon name="trash" size={15}/> Eliminar</button>;
   const navigate = (next: number) => {
     onPageChange(next);
     document.getElementById('registros')?.scrollIntoView({ block: 'start' });
@@ -38,14 +39,14 @@ export default function DataTable({ data, categories, onCategoryChange, people, 
   return (
     <section id="registros" tabIndex={-1} aria-labelledby="records-title" className="panel records-panel">
       <div className="p-5 flex flex-wrap justify-between items-center gap-4 border-b border-slate-200 dark:border-slate-700">
-        <div><h2 id="records-title" className="text-xl font-bold">Registros</h2><p className="text-sm text-slate-500 dark:text-slate-400" role="status">{data.length ? `Mostrando ${start + 1}–${Math.min(start + pageSize, data.length)} de ${data.length} registros` : '0 registros'}</p></div>
+        <div><h2 id="records-title" className="records-title text-xl font-bold"><Icon name="records" size={20}/> Registros</h2><p className="text-sm text-slate-500 dark:text-slate-400" role="status">{data.length ? `Mostrando ${start + 1}–${Math.min(start + pageSize, data.length)} de ${data.length} registros` : '0 registros'}</p></div>
         <label className="text-sm flex items-center gap-2">Registros por página
           <select aria-label="Registros por página" value={pageSize} onChange={event => onPageSizeChange(Number(event.target.value))} className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700">
             {[25, 50, 100].map(size => <option key={size}>{size}</option>)}
           </select>
         </label>
       </div>
-      {!data.length ? <div className="p-10 text-center"><h3 className="font-bold text-lg">{hasActiveFilters ? 'No se encontraron resultados' : 'No hay registros disponibles'}</h3><p className="mt-2 text-slate-500 dark:text-slate-400">{hasActiveFilters ? 'Quita algún filtro o cambia la búsqueda.' : 'Importa un Excel o añade un registro para comenzar.'}</p></div> : <>
+      {!data.length ? <div className="empty-state"><span className="empty-state-icon"><Icon name={hasActiveFilters?"search":"records"} size={26}/></span><h3 className="font-bold text-lg">{hasActiveFilters ? 'No se encontraron resultados' : 'No hay registros disponibles'}</h3><p className="mt-2 text-slate-500 dark:text-slate-400">{hasActiveFilters ? 'Quita algún filtro o cambia la búsqueda.' : 'Importa un Excel o añade un registro para comenzar.'}</p>{hasActiveFilters?<button onClick={onClearFilters} className="secondary-action"><Icon name="refresh" size={16}/> Limpiar filtros</button>:<a href="#nuevo" className="secondary-action"><Icon name="plus" size={16}/> Añadir registro</a>}</div> : <>
         <div className="records-scroll-hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 4v16m-4-4 4 4 4-4M8 8l4-4 4 4"/></svg> Desplázate dentro de los registros. La paginación permanece abajo.</div>
         <div ref={desktopScroll} className="hidden md:block records-scroll" tabIndex={0} aria-label="Tabla de registros con desplazamiento">
           <table className="w-full text-sm text-left"><thead className="records-head"><tr>{['Mes', 'Año', 'Persona', 'Trabajo realizado', 'Categoría', 'Acciones'].map(label => <th key={label} scope="col" className="px-4 py-4 font-semibold">{label}</th>)}</tr></thead>
@@ -66,13 +67,13 @@ export default function DataTable({ data, categories, onCategoryChange, people, 
       </>}
       <nav aria-label="Paginación de registros" className="record-pagination p-4 border-t border-slate-200 dark:border-slate-700 flex flex-wrap justify-between items-center gap-3">
         <p className="text-sm">Página {currentPage} de {pageCount}</p><div className="flex flex-wrap gap-2">
-          <button type="button" className={buttonClass} disabled={currentPage === 1} onClick={() => navigate(1)}>Primera</button>
-          <button type="button" className={buttonClass} disabled={currentPage === 1} onClick={() => navigate(currentPage - 1)}>Anterior</button>
-          <button type="button" className={buttonClass} disabled={currentPage === pageCount} onClick={() => navigate(currentPage + 1)}>Siguiente</button>
-          <button type="button" className={buttonClass} disabled={currentPage === pageCount} onClick={() => navigate(pageCount)}>Última</button>
+          <button type="button" className={buttonClass+" pagination-button"} disabled={currentPage === 1} onClick={() => navigate(1)}>Primera</button>
+          <button type="button" className={buttonClass+" pagination-button"} disabled={currentPage === 1} onClick={() => navigate(currentPage - 1)}>Anterior</button>
+          <button type="button" className={buttonClass+" pagination-button"} disabled={currentPage === pageCount} onClick={() => navigate(currentPage + 1)}>Siguiente</button>
+          <button type="button" className={buttonClass+" pagination-button"} disabled={currentPage === pageCount} onClick={() => navigate(pageCount)}>Última</button>
         </div>
       </nav>
-      <div className="p-5 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700">
+      <div className="records-totals p-5 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700">
         <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">Totales de todos los registros filtrados, incluyendo las demás páginas.</p>
         <dl aria-label="Totales de los registros filtrados" className="flex flex-wrap gap-x-8 gap-y-3">
           {people.map(person => <div key={person} className="flex gap-2"><dt>{person}:</dt><dd className="font-bold">{data.filter(entry => entry.persona === person).length}</dd></div>)}

@@ -4,6 +4,7 @@ import { WORK_DATA, MONTHS_ORDER } from './constants';
 import { CATEGORIES, categoryOf, filterEntries } from './workFilters';
 import { useSavedView } from './useSavedView';
 import WorkCharts from './components/WorkCharts';
+import Icon from './components/Icon';
 import Header from './components/Header';
 import StatCards from './components/StatCards';
 import FilterPanel from './components/FilterPanel';
@@ -164,27 +165,32 @@ function App() {
     await perform(() => replaceEntries([]), 'Base de datos vaciada.');
   };
 
+  const consultChart = (selection: Partial<Pick<typeof filters, 'year' | 'month' | 'category' | 'person'>>) => {
+    setFilters(previous => ({ ...previous, ...selection }));
+    requestAnimationFrame(() => document.getElementById('registros')?.scrollIntoView({ block: 'start' }));
+  };
+
   return (
     <div className="app-shell" data-palette={palette}>
-      {notice && <div className={`fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-lg z-50 p-4 rounded-xl shadow-lg border ${notice.error ? 'bg-red-50 border-red-300 text-red-900' : 'bg-green-50 border-green-300 text-green-900'}`} role={notice.error ? 'alert' : 'status'}>
-        <div className="flex gap-4 justify-between"><p>{notice.text}</p><button type="button" aria-label="Cerrar aviso" onClick={() => setNotice(null)} className="px-2 font-bold">×</button></div>
+      {notice && <div className={'app-notice '+(notice.error?'error':'success')} role={notice.error?'alert':'status'}>
+        <span className="notice-icon"><Icon name={notice.error?'alert':'check'} size={22}/></span><div><strong>{notice.error?'No se pudo completar':'Operación realizada'}</strong><p>{notice.text}</p></div><button type="button" aria-label="Cerrar aviso" onClick={()=>setNotice(null)}><Icon name="close"/></button>
       </div>}
       <Header theme={theme} setTheme={setTheme} palette={palette} setPalette={setPalette} />
       <div className="workspace" id="inicio">
         {REVIEW_MODE && <div className="review-banner"><span role="status">{DESIGN_MODE ? 'Vista de diseño · Datos de ejemplo. Sin conexión a los registros de Firebase.' : 'Vista previa: los cambios de datos no modifican Firebase.'}</span></div>}
-        <div className="page-heading"><div className="heading-content"><p className="eyebrow">ADMINISTRACIÓN RESIDENCIAL <span aria-hidden="true">·</span> PINOS 28</p><h1>Reporte y seguimiento de trabajos realizados</h1><p className="intro-copy">Herramienta digital para registrar, consultar y gestionar las tareas de mantenimiento y los trabajos completados en el condominio, facilitando su seguimiento y la consulta de su historial.</p><div className="author-credit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m13 6 5 5M4 20l4-1 12-12a2 2 0 0 0-3-3L5 16l-1 4Z"/></svg><span>Creado por <strong>Arely Aguilar</strong></span></div></div><a className="primary-action" href="#nuevo">＋ Añadir registro</a></div>
+        <div className="page-heading"><div className="heading-content"><p className="eyebrow">ADMINISTRACIÓN RESIDENCIAL <span aria-hidden="true">·</span> PINOS 28</p><h1>Reporte y seguimiento de trabajos realizados</h1><p className="intro-copy">Herramienta digital para registrar, consultar y gestionar las tareas de mantenimiento y los trabajos completados en el condominio, facilitando su seguimiento y la consulta de su historial.</p><div className="author-credit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m13 6 5 5M4 20l4-1 12-12a2 2 0 0 0-3-3L5 16l-1 4Z"/></svg><span>Creado por <strong>Arely Aguilar</strong></span></div></div><a className="primary-action" href="#nuevo"><Icon name="plus"/> Añadir registro</a></div>
         <div className="update-row">
-          <div><p>Última modificación: <strong>{formatDate(info.updatedAt)}</strong></p></div>
-          <button type="button" onClick={reset} className="text-link">Restablecer vista</button>
+          <div className="update-status"><Icon name="clock" size={16}/><p>Última modificación: <strong>{formatDate(info.updatedAt)}</strong></p></div>
+          <button type="button" onClick={reset} className="text-link reset-view"><Icon name="refresh" size={15}/> Restablecer vista</button>
         </div>
-        {isFirebaseLoading ? <p role="status" className="py-12 text-center">Cargando registros…</p> : loadFailed ? <p className="py-12 text-center">No hay conexión con los registros. <button onClick={() => window.location.reload()} className="underline">Volver a intentar</button></p> : (
+        {isFirebaseLoading ? <div className="loading-dashboard" role="status"><div className="loading-label"><span className="loading-spinner"/> Cargando registros…</div><div className="loading-grid">{[1,2,3].map(n=><div key={n} className="loading-card"/>)}</div><div className="loading-block"/></div> : loadFailed ? <div className="panel empty-state" role="alert"><span className="empty-state-icon"><Icon name="alert" size={26}/></span><h2>No hay conexión con los registros</h2><p>Comprueba tu conexión y vuelve a intentar.</p><button onClick={()=>window.location.reload()} className="secondary-action"><Icon name="refresh" size={16}/> Volver a intentar</button></div> : (
           <main className="dashboard">
             <div id="resumen"><StatCards totalEntries={workData.length} uniquePeople={filterOptions.people.length} activeMonths={activeMonths} /></div>
             <div id="filtros"><FilterPanel filters={filters} setFilters={setFilters} options={filterOptions} resultCount={filteredData.length}
               personCounts={selectedPeople.map(person => ({ person, count: filteredData.filter(entry => entry.persona === person).length }))} /></div>
-            <div id="graficas"><WorkCharts data={filteredData} people={filterOptions.people} /></div>
+            <div id="graficas"><WorkCharts data={filteredData} people={filterOptions.people} onConsult={consultChart} /></div>
             <DataTable categories={filterOptions.categories} onCategoryChange={handleCategoryChange} people={selectedPeople} data={filteredData} hasActiveFilters={hasActiveFilters} onDeleteEntry={setRecordIdToDelete}
-              busy={busy} page={view.page} pageSize={view.pageSize} onPageChange={setPage} onPageSizeChange={setPageSize} />
+              onClearFilters={()=>setFilters({year:[],month:[],person:[],category:[],search:""})} busy={busy} page={view.page} pageSize={view.pageSize} onPageChange={setPage} onPageSizeChange={setPageSize} />
             <div id="nuevo"><AddEntryForm peopleOptions={filterOptions.people} monthOptions={MONTHS_ORDER} onAddEntry={handleAddEntry} busy={busy} /></div>
             <div id="utilidades" className="pb-8">
               <DataActions fullData={workData} onImport={handleImportData} onClearData={handleClearDatabase} busy={busy} />

@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import Icon from './Icon';
 
 const ClipboardListIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -70,7 +71,7 @@ interface StatCardsProps {
 
 const StatCards: React.FC<StatCardsProps> = ({ totalEntries, uniquePeople, activeMonths }) => {
     return (
-        <section className="stat-section" aria-label="Resumen general"><div className="section-heading stat-heading"><div><h2>Resumen general</h2><p>Indicadores históricos del condominio</p></div></div><div className="stat-grid">
+        <section className="stat-section" aria-label="Resumen general"><div className="section-heading stat-heading"><div><h2><Icon name="grid"/> Resumen general</h2><p>Indicadores históricos del condominio</p></div></div><div className="stat-grid">
             <StatCard
                 title="Total de Registros"
                 value={totalEntries}

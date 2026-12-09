@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { categoryColor } from '../categoryColors';
+import Icon from './Icon';
 import { CATEGORIES } from '../workFilters';
 import type { WorkEntry } from '../types';
 
@@ -69,8 +71,8 @@ const AddEntryForm: React.FC<AddEntryFormProps> = ({ onAddEntry, peopleOptions, 
   const inputClasses = "w-full p-3 rounded-xl text-base bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200 border-2 border-slate-200 dark:border-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200";
 
   return (
-    <div className="p-8 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 transition-all duration-300 ease-in-out  hover:border-slate-300 dark:hover:border-slate-600">
-       <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Añadir Nuevo Registro</h3>
+    <div className="entry-form p-8 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 transition-all duration-300 ease-in-out  hover:border-slate-300 dark:hover:border-slate-600">
+       <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6"><Icon name="plus" size={22}/> Añadir Nuevo Registro</h3>
       <form onSubmit={handleSubmit}><fieldset disabled={busy} className="space-y-6 disabled:opacity-60">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="group">
@@ -102,7 +104,7 @@ const AddEntryForm: React.FC<AddEntryFormProps> = ({ onAddEntry, peopleOptions, 
 
         <div>
           <label htmlFor="categoria" className="block mb-2 font-medium">Categoría de trabajo</label>
-          <select id="categoria" name="categoria" value={formData.categoria} onChange={handleInputChange} className={inputClasses}>
+          <select id="categoria" name="categoria" value={formData.categoria} onChange={handleInputChange} className={inputClasses+" category-form-select"} style={{borderLeftColor:categoryColor(formData.categoria)}}>
             {CATEGORIES.map(category => <option key={category}>{category}</option>)}
           </select>
         </div>
@@ -111,10 +113,10 @@ const AddEntryForm: React.FC<AddEntryFormProps> = ({ onAddEntry, peopleOptions, 
              <textarea name="trabajo" id="trabajo" value={formData.trabajo} onChange={handleInputChange} rows={4} className={inputClasses} required></textarea>
         </div>
 
-        {error && <p className="text-base text-red-500 dark:text-red-400">{error}</p>}
+        {error && <p role="alert" className="form-error text-base text-red-500 dark:text-red-400">{error}</p>}
         
         <div className="text-right pt-2">
-            <button type="submit" className="inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-xl text-base font-semibold transition-all duration-300 bg-blue-600 text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-800 hover:shadow-lg hover:shadow-blue-500/20 transform ">
+            <button type="submit" className="save-entry inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-xl text-base font-semibold transition-all duration-300 bg-blue-600 text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-800 hover:shadow-lg hover:shadow-blue-500/20 transform ">
                 <PlusIcon />
                 {busy ? 'Guardando…' : 'Guardar Registro'}
             </button>
