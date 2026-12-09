@@ -35,5 +35,23 @@ Verificación: `npx tsc --noEmit`, `node --test tests/filter-entries.test.cjs` y
 ## Rediseño visual (rama redesign-ui-v2)
 
 - La página conserva la consulta centralizada, los filtros múltiples, la tabla, categorías, totales, formularios y acciones existentes. El menú lateral permite saltar a las secciones y las gráficas usan los mismos datos filtrados.
-- Vista aislada: `VITE_DESIGN_MODE=true npm run build` y `npm run preview`. En Windows PowerShell: `$env:VITE_DESIGN_MODE='true'; npm run build`. Se muestran 96 registros sintéticos; cualquier modificación permanece en memoria. El selector de paletas existe únicamente en esta vista.
-- Netlify: la rama de rediseño y los deploy previews tienen activado el modo de diseño. No publicar en main sin aprobación visual y pruebas finales. El acceso y las reglas de Firebase no se cambian.
+- Vista aislada: `VITE_DESIGN_MODE=true npm run build` y `npm run preview`. En Windows PowerShell: `$env:VITE_DESIGN_MODE='true'; npm run build`. Se muestran 96 registros sintéticos; cualquier modificación permanece en memoria. El selector de tres paletas y los modos claro/oscuro están disponibles también en producción.
+- Netlify: los branch deploys y deploy previews usan datos ficticios; el contexto production usa Firebase real. No es necesario combinar con main: al autorizar la publicación, seleccionar `redesign-ui-v2` como rama de producción del sitio existente. No usar un deploy de prueba como versión pública. El acceso y las reglas de Firebase no se cambian.
+
+## Publicación y retorno a la versión anterior
+
+1. Mantener `main` sin cambios; conserva la versión anterior (commit `062c4460f250bb385da4844f1b39e5753cd42a1a`).
+2. Antes de publicar, exportar los registros reales desde Utilidades > B en la aplicación actual y guardar el Excel como respaldo. Identificar en Netlify > Deploys el último despliegue publicado de la aplicación original.
+3. En Netlify, configurar la rama de producción como `redesign-ui-v2` y generar un despliegue de producción (`npm run build`, carpeta `dist`). No habilitar VITE_DESIGN_MODE ni VITE_REVIEW_MODE en producción.
+4. Comprobar que no aparezca el aviso de vista de diseño, que el total coincida con el respaldo, que se descargue el Excel y que se muestre la última modificación. No importar ni vaciar datos para validar la publicación.
+5. Para volver atrás, seleccionar nuevamente `main` como rama de producción y publicar el despliegue anterior desde su detalle (Publish Deploy). Si hay despliegues en curso, detener la publicación automática temporalmente para evitar que sustituyan la versión restaurada.
+6. Volver a un despliegue anterior recupera el código, no revierte los cambios de la base de datos. El Excel es respaldo independiente de la información. No se necesita vaciar antes de importar; Utilidades > A valida el archivo y pide confirmación antes del reemplazo. Revisar el límite vigente de 499 documentos por operación antes de importar.
+
+La publicación se realiza manualmente por la administradora. Esta rama no cambia la configuración del sitio Netlify ni las reglas de Firebase por sí sola.
+
+### Validación previa a publicar
+
+- Compilación TypeScript y Vite, 7 pruebas de lógica: correctas.
+- Pruebas en navegador con Excel real: exportación completa aun con filtros, validación de filas vacías/incompletas, cancelación, reemplazo, reimportación, categorías y fecha, vaciado con confirmación y exportación sin registros.
+- Se comprobó también la ruta de producción con un sustituto local de Firestore: escritura conjunta de registros y metadatos, rechazo de permisos simulado sin cambios, límite de 499 registros y confirmaciones. No hubo peticiones externas ni escrituras sobre Firebase real.
+- Pendiente al publicar: verificar conexión, permisos efectivos y total real de registros. No realizar operaciones destructivas para probar.

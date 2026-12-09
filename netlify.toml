@@ -1,5 +1,16 @@
-# The design branch and deploy previews use example data only.
-[context.redesign-ui-v2.environment]
+# Example data for non-production deployments only.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[context.production.environment]
+  VITE_DESIGN_MODE = "false"
+  VITE_REVIEW_MODE = "false"
+
+[context.branch-deploy.environment]
   VITE_DESIGN_MODE = "true"
+  VITE_REVIEW_MODE = "false"
+
 [context.deploy-preview.environment]
   VITE_DESIGN_MODE = "true"
+  VITE_REVIEW_MODE = "false"
