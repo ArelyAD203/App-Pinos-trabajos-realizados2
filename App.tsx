@@ -165,7 +165,7 @@ function App() {
       <Header theme={theme} setTheme={setTheme} />
       <div className="workspace" id="inicio">
         {REVIEW_MODE && <div className="review-banner"><span role="status">{DESIGN_MODE ? 'Vista de diseño · Datos de ejemplo. Sin conexión a los registros de Firebase.' : 'Vista previa: los cambios de datos no modifican Firebase.'}</span>{DESIGN_MODE && <label className="palette-picker">Estilo visual <select value={designPalette} onChange={e=>setDesignPalette(e.target.value)}><option value="blue">Azul operativo</option><option value="graphite">Grafito contemporáneo</option><option value="teal">Verde petróleo</option></select></label>}</div>}
-        <div className="page-heading"><div><p className="eyebrow">ADMINISTRACIÓN RESIDENCIAL</p><h1>Trabajos realizados</h1><p>Reporte y seguimiento del mantenimiento del condominio.</p></div><a className="primary-action" href="#nuevo">＋ Añadir registro</a></div>
+        <div className="page-heading"><div className="heading-content"><p className="eyebrow">ADMINISTRACIÓN RESIDENCIAL <span aria-hidden="true">·</span> PINOS 28</p><h1>Reporte y seguimiento de trabajos realizados</h1><p className="intro-copy">Herramienta de gestión para registrar, consultar y dar seguimiento a las tareas de mantenimiento y los trabajos realizados en el condominio, facilitando su organización y consulta histórica.</p><div className="author-credit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m13 6 5 5M4 20l4-1 12-12a2 2 0 0 0-3-3L5 16l-1 4Z"/></svg><span>Creado por <strong>Arely Aguilar</strong></span></div></div><a className="primary-action" href="#nuevo">＋ Añadir registro</a></div>
         <div className="update-row">
           <div><p>Última modificación: <strong>{formatDate(info.updatedAt)}</strong></p></div>
           <button type="button" onClick={reset} className="text-link">Restablecer vista</button>
@@ -182,7 +182,7 @@ function App() {
             <div id="utilidades" className="pb-8">
               <DataActions fullData={workData} onImport={handleImportData} onClearData={handleClearDatabase} busy={busy} />
             </div>
-          <footer className="mobile-credit">Creado por Arely Aguilar</footer>
+          
           </main>
         )}
       </div>

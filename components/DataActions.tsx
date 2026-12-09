@@ -45,9 +45,9 @@ export default function DataActions({ fullData, onImport, onClearData, busy }: P
       setPending(null);
     } catch { setError('No se completó la importación. Revisa el aviso y vuelve a intentar; el archivo sigue preparado.'); }
   };
-  return <section className="p-6 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
-    <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-3">Utilidades</h2>
-    <div className="flex flex-wrap gap-3">
+  return <section className="utility-panel">
+    <details className="utility-details"><summary>Utilidades <span aria-hidden="true">⌄</span></summary>
+    <div className="utility-buttons">
       <button type="button" disabled={disabled} onClick={() => fileInputRef.current?.click()} className={`${buttonClass} bg-slate-100 dark:bg-slate-700 min-w-12`}>{reading ? '…' : 'A'}</button>
       <button type="button" disabled={disabled} onClick={handleExport} className={`${buttonClass} bg-slate-100 dark:bg-slate-700 min-w-12`}>B</button>
       <button type="button" disabled={disabled} onClick={() => { setError(''); setMessage(''); void onClearData().catch(() => setError('No se pudo vaciar la base de datos. Revisa el aviso.')); }} className={`${buttonClass} bg-slate-100 dark:bg-slate-700 min-w-12`}>C</button>
@@ -66,5 +66,6 @@ export default function DataActions({ fullData, onImport, onClearData, busy }: P
         <button type="button" disabled={disabled} onClick={() => void confirmImport()} className={`${buttonClass} bg-blue-600 text-white`}>{busy ? 'Importando…' : 'Reemplazar datos'}</button>
       </div>
     </section>}
+    </details>
   </section>;
 }
