@@ -1,5 +1,6 @@
 import React from 'react';
 import Icon from './Icon';
+import {moveSpotlight,leaveSpotlight} from './visualEffects';
 import type { Filters } from '../types';
 import { categoryColor } from '../categoryColors';
 import { emptyFilters } from '../useSavedView';
@@ -10,7 +11,7 @@ export default function FilterPanel({filters,setFilters,options,resultCount,pers
  {key:'year',label:'Año',values:options.years.map(String)},{key:'month',label:'Mes',values:options.months},{key:'person',label:'Persona',values:options.people},{key:'category',label:'Categoría',values:options.categories}];
  const toggle=(key:Key,value:string)=>setFilters(p=>({...p,[key]:p[key].includes(value)?p[key].filter(x=>x!==value):[...p[key],value]}));
  const selected = groups.flatMap(g=>filters[g.key].map(value=>({key:g.key,value})));
- return <section className="panel filter-panel">
+ return <section className="panel filter-panel spotlight-surface" onPointerMove={moveSpotlight} onPointerLeave={leaveSpotlight}>
   <div className="panel-heading"><div><h2><Icon name="filter"/> Filtros de consulta</h2><p>Selecciona uno o varios valores para explorar los registros.</p></div><button type="button" className="text-link" onClick={()=>setFilters(emptyFilters())}><Icon name="refresh" size={15}/> Limpiar filtros</button></div>
   <label htmlFor="record-search" className="sr-only">Buscar por palabra</label><div className="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" width="19" height="19" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="record-search" type="search" value={filters.search} onChange={e=>setFilters(p=>({...p,search:e.target.value}))} placeholder="Buscar en trabajos, personas, meses o años…"/></div>
   <div className="filter-grid">{groups.map(g=><details className="filter-dropdown" key={g.key}><summary><span><strong>{g.label}</strong><small>{filters[g.key].length?filters[g.key].join(', '):'Todos'}</small></span><Icon name="chevron" className="filter-chevron" size={15}/></summary><div className="filter-options"><button type="button" className={'filter-option '+(!filters[g.key].length?'chosen':'')} aria-pressed={!filters[g.key].length} onClick={()=>setFilters(p=>({...p,[g.key]:[]}))}>Todos</button>{g.values.map(value=><label key={value} className="filter-option"><input type="checkbox" checked={filters[g.key].includes(value)} onChange={()=>toggle(g.key,value)}/>{g.key==='category'&&<span className="category-dot" style={{background:categoryColor(value)}}/>}{value}</label>)}</div></details>)}</div>

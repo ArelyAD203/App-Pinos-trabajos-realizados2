@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import Icon from './Icon';
+import {moveSpotlight,leaveSpotlight} from './visualEffects';
 
 const ClipboardListIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -56,8 +57,8 @@ function AnimatedNumber({value}:{value:number|string}) {
   return <><span aria-hidden="true">{display}</span><span className="sr-only">{value}</span></>;
 }
 const StatCard: React.FC<StatCardProps> = ({ title, value, icon, theme }) => {
-    return <article className={'stat-card stat-'+theme}>
-      <div className="stat-icon">{icon}</div>
+    return <article className={'stat-card stat-'+theme+' spotlight-surface'} onPointerMove={moveSpotlight} onPointerLeave={leaveSpotlight}>
+      <div className="stat-icon">{icon}</div><span className="stat-glint" aria-hidden="true"/>
       <div className="stat-content"><p className="stat-label">{title}</p><p className="stat-value"><AnimatedNumber value={value}/></p><span className="stat-detail">Total histórico</span></div>
       <span className="stat-mark" aria-hidden="true">{icon}</span>
     </article>;
