@@ -44,36 +44,11 @@ interface StatCardProps {
 }
 
 const StatCard: React.FC<StatCardProps> = ({ title, value, icon, theme }) => {
-    const themeClasses = {
-        purple: {
-            gradient: "from-purple-500 to-indigo-600",
-            shadow: "shadow-purple-500/30",
-        },
-        orange: {
-            gradient: "from-orange-400 to-amber-500",
-            shadow: "shadow-orange-500/30",
-        },
-        green: {
-            gradient: "from-lime-400 to-green-500",
-            shadow: "shadow-lime-500/30",
-        },
-    };
-    const currentTheme = themeClasses[theme];
-
-    return (
-        <div className="group relative p-6 bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 overflow-hidden transition-all duration-300 ease-in-out transform hover:scale-[1.03] hover:shadow-2xl dark:hover:shadow-slate-900/50">
-            <div className={`absolute -right-10 -top-10 w-36 h-36 bg-gradient-to-br ${currentTheme.gradient} rounded-full opacity-10 dark:opacity-20 blur-xl`}></div>
-            <div className="relative z-10 flex flex-col justify-between h-full">
-                <div>
-                    <div className={`mb-4 inline-block p-3 rounded-xl bg-gradient-to-br ${currentTheme.gradient} ${currentTheme.shadow} shadow-lg text-white transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:-rotate-6`}>
-                        {icon}
-                    </div>
-                    <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{title}</p>
-                </div>
-                <p className="text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mt-2 self-end">{value}</p>
-            </div>
-        </div>
-    );
+    return <article className={'stat-card stat-'+theme}>
+      <div className="stat-icon">{icon}</div>
+      <div><p className="stat-label">{title}</p><p className="stat-value">{value}</p></div>
+      <span className="stat-detail">Total histórico</span>
+    </article>;
 };
 
 
@@ -85,7 +60,7 @@ interface StatCardsProps {
 
 const StatCards: React.FC<StatCardsProps> = ({ totalEntries, uniquePeople, activeMonths }) => {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="stat-grid">
             <StatCard
                 title="Total de Registros"
                 value={totalEntries}

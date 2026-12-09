@@ -14,7 +14,8 @@ import ConfirmationModal from './components/ConfirmationModal';
 import { collection, onSnapshot, doc, writeBatch, getDocs, getDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
 
-const REVIEW_MODE = import.meta.env.VITE_REVIEW_MODE === 'true';
+const DESIGN_MODE = import.meta.env.VITE_DESIGN_MODE === 'true';
+const REVIEW_MODE = DESIGN_MODE || import.meta.env.VITE_REVIEW_MODE === 'true';
 const metadataRef = doc(db, 'appMetadata', 'workEntries');
 interface UpdateInfo { updatedAt?: string; lastImportAt?: string; importFileName?: string; importCount?: number }
 const dateString = (value: any): string | undefined => value?.toDate?.().toISOString() || (typeof value === 'string' ? value : undefined);
@@ -22,6 +23,7 @@ const readInfo = (data: any): UpdateInfo => ({ updatedAt: dateString(data?.updat
 const formatDate = (value?: string) => value && !Number.isNaN(Date.parse(value)) ? new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Mexico_City' }).format(new Date(value)) : 'Sin fecha registrada';
 
 function App() {
+  const [designPalette, setDesignPalette] = useState('blue');
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -33,12 +35,20 @@ function App() {
   const [workData, setWorkData] = useState<WorkEntry[]>([]);
   const [isFirebaseLoading, setIsFirebaseLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
-  const { view, setFilters, setPage, setPageSize, reset } = useSavedView(REVIEW_MODE ? 'pinos-review-view-v3' : 'pinos-view-v3', isFirebaseLoading);
+  const { view, setFilters, setPage, setPageSize, reset } = useSavedView(DESIGN_MODE ? 'pinos-design-view-v2' : REVIEW_MODE ? 'pinos-review-view-v3' : 'pinos-view-v3', isFirebaseLoading);
   const filters = view.filters;
   const [recordIdToDelete, setRecordIdToDelete] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
+    if (DESIGN_MODE) {
+      import('./designFixtures').then(({ designFixtures }) => {
+        if (!active) return;
+        setWorkData(designFixtures);
+        setIsFirebaseLoading(false);
+      });
+      return () => { active = false; };
+    }
     if (REVIEW_MODE) {
       Promise.all([getDocs(collection(db, 'workEntries')), getDoc(metadataRef).catch(() => null), import('./previewCategories')]).then(([entries, metadata, { withReviewCategories }]) => {
         if (!active) return;
@@ -148,29 +158,31 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen font-sans text-slate-800 dark:text-slate-200 flex flex-col">
+    <div className="app-shell" data-palette={DESIGN_MODE ? designPalette : "blue"}>
       {notice && <div className={`fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-lg z-50 p-4 rounded-xl shadow-lg border ${notice.error ? 'bg-red-50 border-red-300 text-red-900' : 'bg-green-50 border-green-300 text-green-900'}`} role={notice.error ? 'alert' : 'status'}>
         <div className="flex gap-4 justify-between"><p>{notice.text}</p><button type="button" aria-label="Cerrar aviso" onClick={() => setNotice(null)} className="px-2 font-bold">×</button></div>
       </div>}
-      <div className="container mx-auto p-4 sm:p-6 md:p-8 flex-1">
-        {REVIEW_MODE && <div className="mb-4 rounded-xl bg-purple-100 dark:bg-purple-900 p-4 text-sm" role="status">Vista previa: las pruebas de datos se reinician al recargar y no modifican Firebase. Los filtros y la posición sí se recuerdan en este navegador.</div>}
-        <Header theme={theme} setTheme={setTheme} />
-        <div className="mt-4 flex flex-wrap justify-between items-start gap-3 text-sm text-slate-600 dark:text-slate-300">
+      <Header theme={theme} setTheme={setTheme} />
+      <div className="workspace" id="inicio">
+        {REVIEW_MODE && <div className="review-banner"><span role="status">{DESIGN_MODE ? 'Vista de diseño · Datos de ejemplo. Sin conexión a los registros de Firebase.' : 'Vista previa: los cambios de datos no modifican Firebase.'}</span>{DESIGN_MODE && <label className="palette-picker">Estilo visual <select value={designPalette} onChange={e=>setDesignPalette(e.target.value)}><option value="blue">Azul operativo</option><option value="graphite">Grafito contemporáneo</option><option value="teal">Verde petróleo</option></select></label>}</div>}
+        <div className="page-heading"><div><p className="eyebrow">ADMINISTRACIÓN RESIDENCIAL</p><h1>Trabajos realizados</h1><p>Reporte y seguimiento del mantenimiento del condominio.</p></div><a className="primary-action" href="#nuevo">＋ Añadir registro</a></div>
+        <div className="update-row">
           <div><p>Última modificación: <strong>{formatDate(info.updatedAt)}</strong></p></div>
-          <button type="button" onClick={reset} className="text-purple-700 dark:text-purple-300 underline">Restablecer vista</button>
+          <button type="button" onClick={reset} className="text-link">Restablecer vista</button>
         </div>
         {isFirebaseLoading ? <p role="status" className="py-12 text-center">Cargando registros…</p> : loadFailed ? <p className="py-12 text-center">No hay conexión con los registros. <button onClick={() => window.location.reload()} className="underline">Volver a intentar</button></p> : (
-          <main className="mt-8 flex flex-col gap-8 flex-1">
-            <StatCards totalEntries={workData.length} uniquePeople={filterOptions.people.length} activeMonths={activeMonths} />
-            <FilterPanel filters={filters} setFilters={setFilters} options={filterOptions} resultCount={filteredData.length}
-              personCounts={selectedPeople.map(person => ({ person, count: filteredData.filter(entry => entry.persona === person).length }))} />
-            <WorkCharts data={filteredData} />
+          <main className="dashboard">
+            <div id="resumen"><StatCards totalEntries={workData.length} uniquePeople={filterOptions.people.length} activeMonths={activeMonths} /></div>
+            <div id="filtros"><FilterPanel filters={filters} setFilters={setFilters} options={filterOptions} resultCount={filteredData.length}
+              personCounts={selectedPeople.map(person => ({ person, count: filteredData.filter(entry => entry.persona === person).length }))} /></div>
+            <div id="graficas"><WorkCharts data={filteredData} people={filterOptions.people} /></div>
             <DataTable categories={filterOptions.categories} onCategoryChange={handleCategoryChange} people={selectedPeople} data={filteredData} hasActiveFilters={hasActiveFilters} onDeleteEntry={setRecordIdToDelete}
               busy={busy} page={view.page} pageSize={view.pageSize} onPageChange={setPage} onPageSizeChange={setPageSize} />
-            <AddEntryForm peopleOptions={filterOptions.people} monthOptions={MONTHS_ORDER} onAddEntry={handleAddEntry} busy={busy} />
-            <div className="pb-8">
+            <div id="nuevo"><AddEntryForm peopleOptions={filterOptions.people} monthOptions={MONTHS_ORDER} onAddEntry={handleAddEntry} busy={busy} /></div>
+            <div id="utilidades" className="pb-8">
               <DataActions fullData={workData} onImport={handleImportData} onClearData={handleClearDatabase} busy={busy} />
             </div>
+          <footer className="mobile-credit">Creado por Arely Aguilar</footer>
           </main>
         )}
       </div>

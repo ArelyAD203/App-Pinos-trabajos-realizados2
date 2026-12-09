@@ -33,10 +33,10 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ theme, setTheme }) => {
   return (
     <button
       onClick={toggleTheme}
-      className="p-3 rounded-full text-white/80 hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white/80 dark:focus:ring-offset-blue-950 transition-all duration-300 hover:scale-110 hover:rotate-12"
-      aria-label="Toggle theme"
+      className="theme-toggle"
+      aria-label={theme === 'light' ? 'Activar modo oscuro' : 'Activar modo claro'}
     >
-      {theme === 'light' ? <MoonIcon className="w-6 h-6" /> : <SunIcon className="w-6 h-6" />}
+      {theme === 'light' ? <MoonIcon className="w-5 h-5" /> : <SunIcon className="w-5 h-5" />} <span>{theme === 'light' ? 'Modo oscuro' : 'Modo claro'}</span>
     </button>
   );
 };

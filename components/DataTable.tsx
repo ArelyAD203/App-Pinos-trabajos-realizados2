@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { categoryColor } from '../categoryColors';
 import { categoryOf } from '../workFilters';
 import type { WorkEntry } from '../types';
 interface DataTableProps {
@@ -19,10 +20,10 @@ export default function DataTable({ data, categories, onCategoryChange, people, 
     setLocalBusy(entry.id);
     try { await onCategoryChange(entry.id, category); } finally { setLocalBusy(null); }
   };
-  const categorySelect = (entry: WorkEntry, prefix: string) => <div>
+  const categorySelect = (entry: WorkEntry, prefix: string) => <div className="category-control" style={{borderLeftColor:categoryColor(categoryOf(entry))}}>
     <label htmlFor={`${prefix}-${entry.id}`} className="sr-only">Categoría de {entry.trabajo}</label>
     <select id={`${prefix}-${entry.id}`} value={categoryOf(entry)} disabled={busy || localBusy === entry.id}
-      onChange={event => void changeCategory(entry, event.target.value)} className="w-full min-w-40 p-2 rounded-lg border border-slate-300 bg-white dark:bg-slate-700 dark:border-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500 disabled:opacity-50">
+      onChange={event => void changeCategory(entry, event.target.value)} className="category-select">
       {categories.map(category => <option key={category}>{category}</option>)}
     </select>
   </div>;
@@ -32,7 +33,7 @@ export default function DataTable({ data, categories, onCategoryChange, people, 
     document.getElementById('registros')?.scrollIntoView({ block: 'start' });
   };
   return (
-    <section id="registros" tabIndex={-1} aria-labelledby="records-title" className="scroll-mt-4 bg-white dark:bg-slate-800 rounded-2xl shadow-lg overflow-hidden border border-slate-200 dark:border-slate-700">
+    <section id="registros" tabIndex={-1} aria-labelledby="records-title" className="panel records-panel">
       <div className="p-5 flex flex-wrap justify-between items-center gap-4 border-b border-slate-200 dark:border-slate-700">
         <div><h2 id="records-title" className="text-xl font-bold">Registros</h2><p className="text-sm text-slate-500 dark:text-slate-400" role="status">{data.length ? `Mostrando ${start + 1}–${Math.min(start + pageSize, data.length)} de ${data.length} registros` : '0 registros'}</p></div>
         <label className="text-sm flex items-center gap-2">Registros por página
@@ -43,10 +44,10 @@ export default function DataTable({ data, categories, onCategoryChange, people, 
       </div>
       {!data.length ? <div className="p-10 text-center"><h3 className="font-bold text-lg">{hasActiveFilters ? 'No se encontraron resultados' : 'No hay registros disponibles'}</h3><p className="mt-2 text-slate-500 dark:text-slate-400">{hasActiveFilters ? 'Quita algún filtro o cambia la búsqueda.' : 'Importa un Excel o añade un registro para comenzar.'}</p></div> : <>
         <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-sm text-left"><thead className="text-white bg-blue-900 dark:bg-blue-950"><tr>{['Mes', 'Año', 'Persona', 'Trabajo realizado', 'Categoría', 'Acciones'].map(label => <th key={label} scope="col" className="px-4 py-4 font-semibold">{label}</th>)}</tr></thead>
-            <tbody>{visible.map(entry => <tr key={entry.id} className="border-b border-slate-200 dark:border-slate-700 even:bg-slate-50 dark:even:bg-slate-700/30">
+          <table className="w-full text-sm text-left"><thead className="records-head"><tr>{['Mes', 'Año', 'Persona', 'Trabajo realizado', 'Categoría', 'Acciones'].map(label => <th key={label} scope="col" className="px-4 py-4 font-semibold">{label}</th>)}</tr></thead>
+            <tbody>{visible.map(entry => <tr key={entry.id} className="record-row">
               <td className="px-4 py-4 whitespace-nowrap">{entry.mes}</td><td className="px-4 py-4">{entry.ano}</td><td className="px-4 py-4">{entry.persona}</td>
-              <td className="px-4 py-4 min-w-60 break-words">{entry.trabajo}</td><td className="px-4 py-4">{categorySelect(entry, 'table-category')}</td><td className="px-4 py-4">{deleteButton(entry)}</td>
+              <td className="px-4 py-4 min-w-60 break-words work-description">{entry.trabajo}</td><td className="px-4 py-4">{categorySelect(entry, 'table-category')}</td><td className="px-4 py-4">{deleteButton(entry)}</td>
             </tr>)}</tbody>
           </table>
         </div>

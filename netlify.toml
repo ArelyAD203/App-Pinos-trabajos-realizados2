@@ -1,0 +1,5 @@
+# The design branch and deploy previews use example data only.
+[context.redesign-ui-v2.environment]
+  VITE_DESIGN_MODE = "true"
+[context.deploy-preview.environment]
+  VITE_DESIGN_MODE = "true"

@@ -66,25 +66,25 @@ const AddEntryForm: React.FC<AddEntryFormProps> = ({ onAddEntry, peopleOptions, 
     } catch { setError('No se pudo guardar. Conservamos tus datos para que puedas volver a intentar.'); }
   };
 
-  const inputClasses = "w-full p-3 rounded-xl text-base bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200 border-2 border-slate-200 dark:border-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500 focus:ring-2 focus:ring-[#9B5DE5] focus:border-transparent transition-all duration-200";
+  const inputClasses = "w-full p-3 rounded-xl text-base bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200 border-2 border-slate-200 dark:border-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200";
 
   return (
-    <div className="p-8 bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 transition-all duration-300 ease-in-out hover:shadow-xl hover:border-slate-300 dark:hover:border-slate-600">
+    <div className="p-8 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 transition-all duration-300 ease-in-out  hover:border-slate-300 dark:hover:border-slate-600">
        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Añadir Nuevo Registro</h3>
       <form onSubmit={handleSubmit}><fieldset disabled={busy} className="space-y-6 disabled:opacity-60">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="group">
-              <label htmlFor="ano" className="block text-base font-medium text-slate-600 dark:text-slate-300 mb-2 transition-colors duration-300 group-hover:text-[#9B5DE5] dark:group-hover:text-purple-400">Año</label>
+              <label htmlFor="ano" className="block text-base font-medium text-slate-600 dark:text-slate-300 mb-2 transition-colors duration-300 group-hover:text-blue-600 dark:group-hover:text-purple-400">Año</label>
               <input type="number" name="ano" id="ano" value={formData.ano} onChange={handleInputChange} className={inputClasses} required />
             </div>
             <div className="group">
-                <label htmlFor="mes" className="block text-base font-medium text-slate-600 dark:text-slate-300 mb-2 transition-colors duration-300 group-hover:text-[#9B5DE5] dark:group-hover:text-purple-400">Mes</label>
+                <label htmlFor="mes" className="block text-base font-medium text-slate-600 dark:text-slate-300 mb-2 transition-colors duration-300 group-hover:text-blue-600 dark:group-hover:text-purple-400">Mes</label>
                 <select name="mes" id="mes" value={formData.mes} onChange={handleInputChange} className={inputClasses} required>
                     {monthOptions.map(month => <option key={month} value={month}>{month}</option>)}
                 </select>
             </div>
             <div className="group">
-                 <label htmlFor="persona" className="block text-base font-medium text-slate-600 dark:text-slate-300 mb-2 transition-colors duration-300 group-hover:text-[#9B5DE5] dark:group-hover:text-purple-400">Persona</label>
+                 <label htmlFor="persona" className="block text-base font-medium text-slate-600 dark:text-slate-300 mb-2 transition-colors duration-300 group-hover:text-blue-600 dark:group-hover:text-purple-400">Persona</label>
                  <select name="persona" id="persona" value={formData.persona} onChange={handleInputChange} className={inputClasses} required>
                     <option value="" disabled>Seleccionar...</option>
                     {peopleOptions.map(person => <option key={person} value={person}>{person}</option>)}
@@ -95,7 +95,7 @@ const AddEntryForm: React.FC<AddEntryFormProps> = ({ onAddEntry, peopleOptions, 
 
         {showNewPerson && (
              <div className="animate-fade-in-up group">
-                <label htmlFor="newPerson" className="block text-base font-medium text-slate-600 dark:text-slate-300 mb-2 transition-colors duration-300 group-hover:text-[#9B5DE5] dark:group-hover:text-purple-400">Nombre de la nueva persona</label>
+                <label htmlFor="newPerson" className="block text-base font-medium text-slate-600 dark:text-slate-300 mb-2 transition-colors duration-300 group-hover:text-blue-600 dark:group-hover:text-purple-400">Nombre de la nueva persona</label>
                 <input type="text" name="newPerson" id="newPerson" value={formData.newPerson} onChange={handleInputChange} className={inputClasses} placeholder="Escriba el nombre" required />
             </div>
         )}
@@ -107,14 +107,14 @@ const AddEntryForm: React.FC<AddEntryFormProps> = ({ onAddEntry, peopleOptions, 
           </select>
         </div>
         <div className="group">
-             <label htmlFor="trabajo" className="block text-base font-medium text-slate-600 dark:text-slate-300 mb-2 transition-colors duration-300 group-hover:text-[#9B5DE5] dark:group-hover:text-purple-400">Trabajo Realizado</label>
+             <label htmlFor="trabajo" className="block text-base font-medium text-slate-600 dark:text-slate-300 mb-2 transition-colors duration-300 group-hover:text-blue-600 dark:group-hover:text-purple-400">Trabajo Realizado</label>
              <textarea name="trabajo" id="trabajo" value={formData.trabajo} onChange={handleInputChange} rows={4} className={inputClasses} required></textarea>
         </div>
 
         {error && <p className="text-base text-red-500 dark:text-red-400">{error}</p>}
         
         <div className="text-right pt-2">
-            <button type="submit" className="inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-xl text-base font-semibold transition-all duration-300 bg-[#A3D900] text-slate-800 hover:bg-[#92BF00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500 focus:ring-2 focus:ring-[#A3D900] focus:ring-offset-2 dark:focus:ring-offset-slate-800 hover:shadow-lg hover:shadow-lime-500/20 transform hover:-translate-y-1">
+            <button type="submit" className="inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-xl text-base font-semibold transition-all duration-300 bg-blue-600 text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-800 hover:shadow-lg hover:shadow-blue-500/20 transform ">
                 <PlusIcon />
                 {busy ? 'Guardando…' : 'Guardar Registro'}
             </button>
