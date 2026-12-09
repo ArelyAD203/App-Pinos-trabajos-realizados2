@@ -23,7 +23,10 @@ const readInfo = (data: any): UpdateInfo => ({ updatedAt: dateString(data?.updat
 const formatDate = (value?: string) => value && !Number.isNaN(Date.parse(value)) ? new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Mexico_City' }).format(new Date(value)) : 'Sin fecha registrada';
 
 function App() {
-  const [designPalette, setDesignPalette] = useState('blue');
+  const [palette, setPalette] = useState<'blue' | 'graphite' | 'teal'>(() => {
+    try { const saved = localStorage.getItem('pinos-palette'); if (saved === 'blue' || saved === 'graphite' || saved === 'teal') return saved; } catch { /* Use the default palette. */ }
+    return 'blue';
+  });
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -78,6 +81,10 @@ function App() {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     try { localStorage.setItem('theme', theme); } catch { /* Theme remains usable. */ }
   }, [theme]);
+
+  useEffect(() => {
+    try { localStorage.setItem('pinos-palette', palette); } catch { /* Appearance remains usable. */ }
+  }, [palette]);
 
   const filterOptions = useMemo(() => ({
     years: Array.from(new Set<number>(workData.map(entry => Number(entry.ano)))).sort((a, b) => b - a),
@@ -158,13 +165,13 @@ function App() {
   };
 
   return (
-    <div className="app-shell" data-palette={DESIGN_MODE ? designPalette : "blue"}>
+    <div className="app-shell" data-palette={palette}>
       {notice && <div className={`fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-lg z-50 p-4 rounded-xl shadow-lg border ${notice.error ? 'bg-red-50 border-red-300 text-red-900' : 'bg-green-50 border-green-300 text-green-900'}`} role={notice.error ? 'alert' : 'status'}>
         <div className="flex gap-4 justify-between"><p>{notice.text}</p><button type="button" aria-label="Cerrar aviso" onClick={() => setNotice(null)} className="px-2 font-bold">×</button></div>
       </div>}
-      <Header theme={theme} setTheme={setTheme} />
+      <Header theme={theme} setTheme={setTheme} palette={palette} setPalette={setPalette} />
       <div className="workspace" id="inicio">
-        {REVIEW_MODE && <div className="review-banner"><span role="status">{DESIGN_MODE ? 'Vista de diseño · Datos de ejemplo. Sin conexión a los registros de Firebase.' : 'Vista previa: los cambios de datos no modifican Firebase.'}</span>{DESIGN_MODE && <label className="palette-picker">Estilo visual <select value={designPalette} onChange={e=>setDesignPalette(e.target.value)}><option value="blue">Azul operativo</option><option value="graphite">Grafito contemporáneo</option><option value="teal">Verde petróleo</option></select></label>}</div>}
+        {REVIEW_MODE && <div className="review-banner"><span role="status">{DESIGN_MODE ? 'Vista de diseño · Datos de ejemplo. Sin conexión a los registros de Firebase.' : 'Vista previa: los cambios de datos no modifican Firebase.'}</span></div>}
         <div className="page-heading"><div className="heading-content"><p className="eyebrow">ADMINISTRACIÓN RESIDENCIAL <span aria-hidden="true">·</span> PINOS 28</p><h1>Reporte y seguimiento de trabajos realizados</h1><p className="intro-copy">Herramienta digital para registrar, consultar y gestionar las tareas de mantenimiento y los trabajos completados en el condominio, facilitando su seguimiento y la consulta de su historial.</p><div className="author-credit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m13 6 5 5M4 20l4-1 12-12a2 2 0 0 0-3-3L5 16l-1 4Z"/></svg><span>Creado por <strong>Arely Aguilar</strong></span></div></div><a className="primary-action" href="#nuevo">＋ Añadir registro</a></div>
         <div className="update-row">
           <div><p>Última modificación: <strong>{formatDate(info.updatedAt)}</strong></p></div>

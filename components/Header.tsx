@@ -7,7 +7,8 @@ const sections = [
   {id:'registros',label:'Trabajos realizados',icon:'M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 12h8 M8 16h8'},
   {id:'nuevo',label:'Añadir registro',icon:'M12 5v14 M5 12h14'}
 ];
-export default function Header({theme,setTheme}:{theme:'light'|'dark';setTheme:React.Dispatch<React.SetStateAction<'light'|'dark'>>}) {
+type Palette = 'blue' | 'graphite' | 'teal';
+export default function Header({theme,setTheme,palette,setPalette}:{theme:'light'|'dark';setTheme:React.Dispatch<React.SetStateAction<'light'|'dark'>>;palette:Palette;setPalette:(palette:Palette)=>void}) {
  const [active,setActive]=useState('inicio');
  const [open,setOpen]=useState(false);
  useEffect(()=>{
@@ -23,7 +24,7 @@ export default function Header({theme,setTheme}:{theme:'light'|'dark';setTheme:R
  return <header className="sidebar">
   <a className="brand" href="#inicio" onClick={()=>{setActive('inicio');setOpen(false);}}><img src="/logo.png" alt="Condominio Pinos 28"/></a>
   <button className="mobile-menu" type="button" aria-expanded={open} aria-controls="primary-nav" onClick={()=>setOpen(v=>!v)}>☰ <span>Menú</span></button>
-  <nav id="primary-nav" aria-label="Navegación principal" className={'sidebar-nav '+(open?'is-open':'')}><p className="nav-caption">CONSULTA Y GESTIÓN</p>{links}</nav>
+  <nav id="primary-nav" aria-label="Navegación principal" className={'sidebar-nav '+(open?'is-open':'')}><p className="nav-caption">CONSULTA Y GESTIÓN</p>{links}<div className="appearance-picker"><label htmlFor="appearance-palette">ESTILO VISUAL</label><div className="appearance-select"><span className={'palette-swatch '+palette} aria-hidden="true"/><select id="appearance-palette" value={palette} onChange={event=>setPalette(event.target.value as Palette)}><option value="blue">Azul operativo</option><option value="graphite">Grafito contemporáneo</option><option value="teal">Verde petróleo</option></select></div></div></nav>
   <div className="sidebar-bottom"><ThemeToggle theme={theme} setTheme={setTheme}/></div>
  </header>;
 }
