@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { categoryColor } from '../categoryColors';
 import { categoryOf } from '../workFilters';
 import type { WorkEntry } from '../types';
@@ -11,11 +11,14 @@ interface DataTableProps {
 const buttonClass = 'px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-500';
 export default function DataTable({ data, categories, onCategoryChange, people, hasActiveFilters, onDeleteEntry, busy, page, pageSize, onPageChange, onPageSizeChange }: DataTableProps) {
   const [localBusy, setLocalBusy] = useState<string | null>(null);
+  const desktopScroll = useRef<HTMLDivElement>(null);
+  const mobileScroll = useRef<HTMLUListElement>(null);
   const pageCount = Math.max(1, Math.ceil(data.length / pageSize));
   const currentPage = Math.min(page, pageCount);
   const start = (currentPage - 1) * pageSize;
   const visible = data.slice(start, start + pageSize);
   useEffect(() => { if (page > pageCount) onPageChange(pageCount); }, [page, pageCount, onPageChange]);
+  useEffect(() => { if (desktopScroll.current) desktopScroll.current.scrollTop=0; if (mobileScroll.current) mobileScroll.current.scrollTop=0; }, [currentPage, pageSize, data]);
   const changeCategory = async (entry: WorkEntry, category: string) => {
     setLocalBusy(entry.id);
     try { await onCategoryChange(entry.id, category); } finally { setLocalBusy(null); }
@@ -43,7 +46,8 @@ export default function DataTable({ data, categories, onCategoryChange, people, 
         </label>
       </div>
       {!data.length ? <div className="p-10 text-center"><h3 className="font-bold text-lg">{hasActiveFilters ? 'No se encontraron resultados' : 'No hay registros disponibles'}</h3><p className="mt-2 text-slate-500 dark:text-slate-400">{hasActiveFilters ? 'Quita algún filtro o cambia la búsqueda.' : 'Importa un Excel o añade un registro para comenzar.'}</p></div> : <>
-        <div className="hidden md:block overflow-x-auto">
+        <div className="records-scroll-hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 4v16m-4-4 4 4 4-4M8 8l4-4 4 4"/></svg> Desplázate dentro de los registros. La paginación permanece abajo.</div>
+        <div ref={desktopScroll} className="hidden md:block records-scroll" tabIndex={0} aria-label="Tabla de registros con desplazamiento">
           <table className="w-full text-sm text-left"><thead className="records-head"><tr>{['Mes', 'Año', 'Persona', 'Trabajo realizado', 'Categoría', 'Acciones'].map(label => <th key={label} scope="col" className="px-4 py-4 font-semibold">{label}</th>)}</tr></thead>
             <tbody>{visible.map(entry => <tr key={entry.id} className="record-row">
               <td className="px-4 py-4 whitespace-nowrap">{entry.mes}</td><td className="px-4 py-4">{entry.ano}</td><td className="px-4 py-4">{entry.persona}</td>
@@ -51,7 +55,7 @@ export default function DataTable({ data, categories, onCategoryChange, people, 
             </tr>)}</tbody>
           </table>
         </div>
-        <ul aria-label="Tarjetas de registros" className="md:hidden divide-y divide-slate-200 dark:divide-slate-700">
+        <ul ref={mobileScroll} tabIndex={0} aria-label="Tarjetas de registros" className="md:hidden records-scroll records-scroll-mobile divide-y divide-slate-200 dark:divide-slate-700">
           {visible.map(entry => <li key={entry.id} className="p-5 space-y-3">
             <div className="flex flex-wrap justify-between gap-2"><h3 className="font-bold">{entry.persona}</h3><span className="text-sm text-slate-500 dark:text-slate-400">{entry.mes} {entry.ano}</span></div>
             <p className="whitespace-pre-wrap break-words">{entry.trabajo}</p>
@@ -60,7 +64,7 @@ export default function DataTable({ data, categories, onCategoryChange, people, 
           </li>)}
         </ul>
       </>}
-      <nav aria-label="Paginación de registros" className="p-5 border-t border-slate-200 dark:border-slate-700 flex flex-wrap justify-between items-center gap-3">
+      <nav aria-label="Paginación de registros" className="record-pagination p-4 border-t border-slate-200 dark:border-slate-700 flex flex-wrap justify-between items-center gap-3">
         <p className="text-sm">Página {currentPage} de {pageCount}</p><div className="flex flex-wrap gap-2">
           <button type="button" className={buttonClass} disabled={currentPage === 1} onClick={() => navigate(1)}>Primera</button>
           <button type="button" className={buttonClass} disabled={currentPage === 1} onClick={() => navigate(currentPage - 1)}>Anterior</button>
