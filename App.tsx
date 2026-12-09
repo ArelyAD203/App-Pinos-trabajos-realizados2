@@ -40,7 +40,7 @@ function App() {
   const [workData, setWorkData] = useState<WorkEntry[]>([]);
   const [isFirebaseLoading, setIsFirebaseLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
-  const { view, setFilters, setPage, setPageSize, reset } = useSavedView(DESIGN_MODE ? 'pinos-design-view-v2' : REVIEW_MODE ? 'pinos-review-view-v3' : 'pinos-view-v3', isFirebaseLoading);
+  const { view, setFilters, setPage, setPageSize, reset } = useSavedView(isFirebaseLoading);
   const filters = view.filters;
   const [recordIdToDelete, setRecordIdToDelete] = useState<string | null>(null);
 

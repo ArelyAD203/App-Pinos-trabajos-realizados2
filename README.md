@@ -35,6 +35,7 @@ Verificación: `npx tsc --noEmit`, `node --test tests/filter-entries.test.cjs` y
 ## Rediseño visual (rama redesign-ui-v2)
 
 - La página conserva la consulta centralizada, los filtros múltiples, la tabla, categorías, totales, formularios y acciones existentes. El menú lateral permite saltar a las secciones y las gráficas usan los mismos datos filtrados.
+- Al entrar o recargar se inicia arriba, sin filtros ni búsqueda, en la primera página de 25 registros. El estilo visual y el modo claro/oscuro sí se conservan por navegador.
 - Vista aislada: `VITE_DESIGN_MODE=true npm run build` y `npm run preview`. En Windows PowerShell: `$env:VITE_DESIGN_MODE='true'; npm run build`. Se muestran 96 registros sintéticos; cualquier modificación permanece en memoria. El selector de tres paletas y los modos claro/oscuro están disponibles también en producción.
 - Netlify: los branch deploys y deploy previews usan datos ficticios; el contexto production usa Firebase real. No es necesario combinar con main: al autorizar la publicación, seleccionar `redesign-ui-v2` como rama de producción del sitio existente. No usar un deploy de prueba como versión pública. El acceso y las reglas de Firebase no se cambian.
 
